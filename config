@@ -1,0 +1,172 @@
+# =========================
+# Ghostty for macOS + Claude Code / Cursor CLI
+# 主题方案：TokyoNight Storm
+# 目标：
+# 1) 颜色更现代、耐看
+# 2) 保留 AI CLI 工作流需要的效率配置
+# 3) 避免选区发白、误复制、误打断
+# =========================
+
+
+# ===== 主题 =====
+
+# 主推荐主题：TokyoNight Storm
+theme = TokyoNight Storm
+
+# 备选（想换风格时，取消注释其中一行即可）
+theme = Catppuccin Mocha
+# theme = Kanagawa Wave
+# theme = Nightfox
+
+
+# ===== 基础显示 =====
+
+# 14 在 macOS Retina 下通常比较均衡：
+# 看 Claude / Cursor 输出不会太挤，也不会一屏字太少。
+font-size = 14
+
+# 字体建议（如果已安装）：
+font-family = "JetBrains Mono"
+font-feature = -calt  # 启用连字，让 => 和 != 更有语义感
+
+
+# 给终端内容留一点边距，长时间看日志 / diff / agent 输出更舒服。
+window-padding-x = 6
+window-padding-y = 6
+window-padding-balance = true
+
+# 使用系统滚动条，macOS 下最自然。
+scrollbar = system
+
+# AI CLI 的输出往往很长，适当拉高回滚历史，方便回看前文。
+scrollback-limit = 100000000
+
+# 输入时隐藏鼠标，减少视觉干扰。
+mouse-hide-while-typing = true
+
+# 块状光标最稳妥；关闭闪烁，降低视觉噪音。
+cursor-style = block
+cursor-style-blink = false
+
+
+# 开始输入时清掉选区，避免误覆盖或误以为主题出问题。
+selection-clear-on-typing = true
+
+# ===== 毛玻璃效果 =====
+
+# 终端背景透明度 (1 = 不透明)
+background-opacity = 0.85
+
+# 启用 macOS 毛玻璃模糊
+background-blur = true
+
+# 让终端应用绘制的背景色也能透明（例如 nvim / tmux）
+background-opacity-cells = true
+
+# ===== macOS 专属 =====
+
+# 把 Option 当作更传统的 Alt 来用；
+# 对 shell / tmux / 终端快捷键更友好。
+macos-option-as-alt = true
+
+# 保留原生标题栏，窗口管理更自然，也更符合 macOS 习惯。
+macos-titlebar-style = native
+
+# 显示标题栏代理图标，方便你快速确认当前目录上下文。
+macos-titlebar-proxy-icon = visible
+
+# 使用 macOS 更合适的广色域窗口色彩空间。
+window-colorspace = display-p3
+
+# 不记住窗口大小 / fullscreen / 位置
+window-save-state = never
+
+# ===== AI CLI 工作流核心 =====
+
+# 自动启用 shell integration。
+# 这是 Ghostty 很关键的一组能力来源：
+# prompt 状态、目录继承、标题更新、命令边界识别等都更稳定。
+shell-integration = detect
+
+# cursor:
+#   prompt 处的光标行为更自然
+# title:
+#   标题更新更合理
+# sudo:
+#   sudo 兼容性更稳
+# path:
+#   macOS 下 PATH 处理通常更省心
+shell-integration-features = cursor,title,sudo,path
+
+# 新开窗口 / 标签 / 分屏时继承当前目录。
+# 这对多 repo、多 worktree、并行跑 agent 很有用。
+window-inherit-working-directory = true
+tab-inherit-working-directory = true
+split-inherit-working-directory = true
+
+# 关闭前确认，防止误关正在运行的 Claude / Cursor / 测试任务。
+confirm-close-surface = true
+
+
+# ===== 命令完成通知 =====
+
+# 只在窗口不聚焦时提醒。
+# 切去浏览器或编辑器后，长命令跑完会更有价值。
+notify-on-command-finish = unfocused
+
+# 不响铃，只发通知；更安静。
+notify-on-command-finish-action = no-bell,notify
+
+# 只有运行超过 20 秒才通知，避免短命令频繁打扰。
+notify-on-command-finish-after = 20s
+
+
+# ===== 剪贴板 / 安全 =====
+
+# 关闭“选中即复制”。
+# 你会频繁选中 AI 输出做阅读和比对，开着容易污染剪贴板。
+copy-on-select = false
+
+# 右键保留上下文菜单，比直接映射成粘贴更稳。
+right-click-action = context-menu
+
+# 稍微保守一点：读取剪贴板前先询问。
+clipboard-read = ask
+
+# 打开粘贴保护，避免多行命令误粘贴带来风险。
+clipboard-paste-protection = true
+
+
+# ===== Quick Terminal（下拉终端）=====
+
+# 全局热键：Cmd + `
+# 很适合拿来做“辅助终端”：
+# 主窗口跑 Claude / Cursor，Quick Terminal 临时查 git / logs / scratch。
+keybind = global:cmd+shift+space=toggle_quick_terminal
+
+# 从顶部下拉最顺手。
+quick-terminal-position = top
+
+# 占屏幕高度 40%，够看输出，又不会压住主工作区。
+quick-terminal-size = 40%
+
+# 固定在主屏幕，多显示器环境更稳定。
+quick-terminal-screen = main
+
+# 失焦自动隐藏，更像临时工作台。
+quick-terminal-autohide = true
+
+# 跟随空间切换移动，保持使用习惯一致。
+quick-terminal-space-behavior = move
+
+
+# ===== SSH 可选增强 =====
+
+# 如果你经常 SSH 到远端开发机，把上面的
+# shell-integration-features = cursor,title,sudo,path
+# 改成下面这行会更合适：
+# shell-integration-features = cursor,title,sudo,path,ssh-env
+
+# 如果你希望 Ghostty 自动处理远端 terminfo，
+# 再进一步改成：
+# shell-integration-features = cursor,title,sudo,path,ssh-env,ssh-terminfo
